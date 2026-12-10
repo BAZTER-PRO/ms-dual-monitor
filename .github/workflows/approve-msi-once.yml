@@ -5,6 +5,7 @@ on:
     branches: [bootstrap/approve-msdm]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: write
 

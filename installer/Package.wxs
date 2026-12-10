@@ -1,6 +1,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="PersistentWindows" Manufacturer="BAZTER PRO" Version="5.78.0" UpgradeCode="c30d7d7a-f63e-41b2-8df1-459e6108ed23" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
       <Directory Id="INSTALLFOLDER" Name="PersistentWindows">

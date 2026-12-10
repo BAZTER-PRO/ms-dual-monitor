@@ -24,7 +24,8 @@ jobs:
       - name: Verify installation and autostart
         shell: pwsh
         run: |
-          $msi = (Resolve-Path 'installer/bin/Release/PersistentWindows-5.78.0.msi').Path
+          $msi = Join-Path $env:RUNNER_TEMP 'PersistentWindows-5.78.0.msi'
+          Copy-Item 'installer/bin/Release/PersistentWindows-5.78.0.msi' $msi
           $log = Join-Path $env:RUNNER_TEMP 'msi-install.log'
           $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$log`"" -Wait -PassThru
           if ($install.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "MSI install failed: $($install.ExitCode)" }

@@ -1,6 +1,8 @@
 name: Approve reviewed MSI PR once
 
 on:
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -9,14 +11,14 @@ permissions:
 
 jobs:
   approve:
-    if: ${{ github.event.repository.id == 1490551875 && github.actor == 'bazterpro' && github.ref_name == 'bootstrap/approve-msdm' }}
+    if: ${{ github.event.repository.id == 1490551875 && github.actor == 'bazterpro' && github.event_name == 'pull_request' && github.event.pull_request.number == 2 && github.event.pull_request.head.ref == 'bootstrap/approve-msdm' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check exact reviewed PR, CI and file list
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: efaad9270fe6bde541f8ba5c36bf6c54999b0af0
+          HEAD_SHA: 3cf83fe71ff48a21b7a9f8b6ac1863b7de288ccd
           BASE_SHA: fa6d3f7f37800b843e7971981de6a34be20ae888
         shell: bash
         run: |
@@ -30,8 +32,8 @@ jobs:
           test "$(gh api "$pr" --jq '.base.ref')" = master
           test "$(gh api "$pr" --jq '.head.repo.id')" = 1490551875
           test "$(gh api "$pr" --jq '.user.login')" = bazterpro
-          test "$(gh api "repos/$repo/actions/runs/48559580826" --jq '.head_sha')" = "$HEAD_SHA"
-          test "$(gh api "repos/$repo/actions/runs/48559580826" --jq '.conclusion')" = success
+          test "$(gh api "repos/$repo/actions/runs/48560555777" --jq '.head_sha')" = "$HEAD_SHA"
+          test "$(gh api "repos/$repo/actions/runs/48560555777" --jq '.conclusion')" = success
           expected=$(cat <<'FILES'
           .github/workflows/msi.yml
           Ninjacrab.PersistentWindows.Solution/Common/Common.csproj
@@ -53,4 +55,4 @@ jobs:
           actual=$(gh api "$pr/files?per_page=100" --paginate --jq '.[].filename')
           test "$(printf '%s\n' "$actual" | sort)" = "$(printf '%s\n' "$expected" | sort)"
           gh api "$pr/reviews" --method POST -f event=APPROVE -f commit_id="$HEAD_SHA" >/dev/null
-          gh api "$pr/reviews" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == "efaad9270fe6bde541f8ba5c36bf6c54999b0af0") | .html_url' | grep -q '^https://'
+          gh api "$pr/reviews" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == "3cf83fe71ff48a21b7a9f8b6ac1863b7de288ccd") | .html_url' | grep -q '^https://'

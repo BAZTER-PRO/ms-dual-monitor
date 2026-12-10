@@ -1,9 +1,8 @@
 name: Approve reviewed MSI PR once
 
 on:
-  pull_request:
-    branches: [master]
-  workflow_dispatch:
+  push:
+    branches: [bootstrap/approve-msdm]
 
 permissions:
   contents: read
@@ -11,7 +10,7 @@ permissions:
 
 jobs:
   approve:
-    if: ${{ github.event.repository.id == 1490551875 && github.actor == 'bazterpro' && github.event_name == 'pull_request' && github.event.pull_request.number == 2 && github.event.pull_request.head.ref == 'bootstrap/approve-msdm' }}
+    if: ${{ github.event.repository.id == 1490551875 && github.actor == 'bazterpro' && github.ref_name == 'bootstrap/approve-msdm' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

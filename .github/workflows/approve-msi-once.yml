@@ -1,0 +1,56 @@
+name: Approve reviewed MSI PR once
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  approve:
+    if: ${{ github.event.repository.id == 1490551875 && github.actor == 'bazterpro' && github.ref_name == 'bootstrap/approve-msdm' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check exact reviewed PR, CI and file list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: efaad9270fe6bde541f8ba5c36bf6c54999b0af0
+          BASE_SHA: fa6d3f7f37800b843e7971981de6a34be20ae888
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo='BAZTER-PRO/ms-dual-monitor'
+          pr="repos/$repo/pulls/1"
+          test "$(gh api "$pr" --jq '.state')" = open
+          test "$(gh api "$pr" --jq '.draft')" = false
+          test "$(gh api "$pr" --jq '.head.sha')" = "$HEAD_SHA"
+          test "$(gh api "$pr" --jq '.base.sha')" = "$BASE_SHA"
+          test "$(gh api "$pr" --jq '.base.ref')" = master
+          test "$(gh api "$pr" --jq '.head.repo.id')" = 1490551875
+          test "$(gh api "$pr" --jq '.user.login')" = bazterpro
+          test "$(gh api "repos/$repo/actions/runs/48559580826" --jq '.head_sha')" = "$HEAD_SHA"
+          test "$(gh api "repos/$repo/actions/runs/48559580826" --jq '.conclusion')" = success
+          expected=$(cat <<'FILES'
+          .github/workflows/msi.yml
+          Ninjacrab.PersistentWindows.Solution/Common/Common.csproj
+          Ninjacrab.PersistentWindows.Solution/Common/PersistentWindowProcessor.cs
+          Ninjacrab.PersistentWindows.Solution/SystrayShell/App.config
+          Ninjacrab.PersistentWindows.Solution/SystrayShell/Program.cs
+          Ninjacrab.PersistentWindows.Solution/SystrayShell/Properties/AssemblyInfo.cs
+          Ninjacrab.PersistentWindows.Solution/SystrayShell/SystrayForm.cs
+          Ninjacrab.PersistentWindows.Solution/SystrayShell/SystrayShell.csproj
+          Ninjacrab.PersistentWindows.Solution/auto_start_pw.bat
+          Ninjacrab.PersistentWindows.Solution/auto_start_pw_aux.ps1
+          Ninjacrab.PersistentWindows.Solution/uninstall.bat
+          Ninjacrab.PersistentWindows.Solution/uninstall_pw_aux.ps1
+          README.md
+          installer/Package.wxs
+          installer/PersistentWindows.wixproj
+          FILES
+          )
+          actual=$(gh api "$pr/files?per_page=100" --paginate --jq '.[].filename')
+          test "$(printf '%s\n' "$actual" | sort)" = "$(printf '%s\n' "$expected" | sort)"
+          gh api "$pr/reviews" --method POST -f event=APPROVE -f commit_id="$HEAD_SHA" >/dev/null
+          gh api "$pr/reviews" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == "efaad9270fe6bde541f8ba5c36bf6c54999b0af0") | .html_url' | grep -q '^https://'

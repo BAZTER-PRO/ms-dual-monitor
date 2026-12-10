@@ -1,0 +1,46 @@
+name: Build MSI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build application
+        shell: pwsh
+        run: msbuild Ninjacrab.PersistentWindows.Solution/Ninjacrab.PersistentWindows.Solution.sln /m /restore /p:Configuration=Release /v:minimal
+      - name: Build MSI
+        shell: pwsh
+        run: dotnet build installer/PersistentWindows.wixproj -c Release
+      - name: Verify installation and autostart
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path 'installer/bin/Release/PersistentWindows-5.78.0.msi').Path
+          $log = Join-Path $env:RUNNER_TEMP 'msi-install.log'
+          $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$log`"" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "MSI install failed: $($install.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs/PersistentWindows/PersistentWindows.exe'
+          $shortcut = Join-Path $env:APPDATA 'Microsoft/Windows/Start Menu/Programs/Startup/PersistentWindows.lnk'
+          if (!(Test-Path $exe)) { throw "Installed executable missing: $exe" }
+          if (!(Test-Path $shortcut)) { throw "Autostart shortcut missing: $shortcut" }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if ($target -ne $exe) { throw "Autostart target mismatch: $target" }
+          $uninstallLog = Join-Path $env:RUNNER_TEMP 'msi-uninstall.log'
+          $uninstall = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart /l*v `"$uninstallLog`"" -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { Get-Content $uninstallLog -Tail 80; throw "MSI uninstall failed: $($uninstall.ExitCode)" }
+          if (Test-Path $shortcut) { throw "Autostart shortcut remains after uninstall" }
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersistentWindows-5.78.0-msi
+          path: installer/bin/Release/PersistentWindows-5.78.0.msi
+          if-no-files-found: error

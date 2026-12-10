@@ -22,64 +22,20 @@ this tool and not have to worry about re-arranging when all is back to normal.
 - Webpage commander to improve the efficiency of web browsing for all major web browsers using one-letter commands like in vi editor.
 - Efficient window switching between foreground and background dual positions.
 - Pause/resume auto restore.
-- Automatic upgrade support.
+- Manual MSI updates from this repository.
 - For more Features and Commands, take a look at the [Quick Help page](https://www.github.com/kangyu-california/PersistentWindows/blob/master/Help.md)
 
 ## Installation
-Method 1.
- * Run "winget install PersistentWindows" from command window, the actual installation path is c:\users\\[user]\AppData\Local\Microsoft\WinGet\Packages\kangyu-california.PersistentWindows...., and start the program by typing "PersistentWindows" in a NEW command window.
 
-Method 2.
-- Download the latest PersistentWindows*.zip file from the [Releases](https://github.com/kangyu-california/PersistentWindows/releases) page
-- Unzip the file into any directory.
-- You can remove the version number from the folder name, because when the program is updated to newer versions, the folder remains the same 
-> Note: the program can be run from any directory, but the program saves its data in 
-> *C:\Users\\[User]\AppData\Local\PersistentWindows*
+Install the BAZTER PRO MSI release from this repository. The per-user installer places
+PersistentWindows in LocalAppData and creates a Startup-folder shortcut, so it starts
+at the next sign-in. Uninstall it through Windows Settings; the shortcut is removed.
 
-**For PersistentWindows to be able to restore windows with elevated privileges (for tools like Task Manager or Event Viewer), it needs to be run with Administrator privileges.**
+Updates are manual only. Download and install a new MSI from this repository when you
+want to update. The application does not download or install releases itself.
 
-### To set up PersistentWindows to automatically start at user login:
-This can be done by creating a task in **Task Scheduler**, or by adding a shortcut to the **Startup Folder** (shell:startup).
-
-Choose **one** of the three methods:
-
-**Method 1. Task Scheduler (Windows 10/11)**
-* (Optional) Edit the second line of auto_start_pw_aux.ps1 to customize the command options passed to PersistentWindows.exe, for example you may append the following option to disable advanced features.
-    \+ " -basic_features".
-* Goto the installation dir, run *auto_start_pw.bat* file (preferably as administrator) to create a task in the Task Scheduler. 
-        <img src="https://github.com/kangyu-california/PersistentWindows/assets/59128756/e323086a-8373-4e8a-b439-3c7087550cb0" alt="auto_start_pw as administrator" width="400" />
-
-**Method 2. Task Scheduler (Windows 7/10/11)**
-* Create a pw.bat file in the installation folder with following content
-```
-  start "" /B "%~dp0PersistentWindows.exe" -splash=0
-```
-* Launch a DOS window (cmd.exe) with admin privileges, goto (cd) the PW installation folder, and run the following command
-```
-schtasks /create /sc onlogon /tn "StartPersistentWindows" /f /tr "'%~dp0pw.bat'" /rl HIGHEST
-REM Override High DPI Scaling
-REG ADD "HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers" /v "%~dp0PersistentWindows.exe" /t REG_SZ /d "~ HIGHDPIAWARE" /f
-``` 
-**Method 3. Startup Folder (Windows 7/10/11)**
-* Create a shortcut in the startup folder:
-  * `Win + R`, type `shell:startup`
-  * Create a shortcut to *PersistentWindows.exe* and place it in the Startup folder
-* For Administrator Privileges:
-  * instead of a shortcut, create a .vbs file (you can call it *PersistentWindows as Administrator.vbs*) and add this to it:
-    ```
-    Set objShell = CreateObject("Shell.Application")
-    objShell.ShellExecute "C:\path\to\PersistentWindows.exe", "", "", "runas", 1
-    ```
-  * replace in the script the path to the *PersistentWindows.exe* file (the location where the PersistentWindows folder was saved)
-
-  <br>
-
-  >  Note: It is possible for set shortcuts to be run as administrator, through the shortcut properties menu. However, this doesn’t work when opening the shortcut through the Startup folder, which is why we use this workaround with the .vbs script
-
-## Uninstall
-  Step 1. run uninstall.bat as admin to delete private appdata folder created by PersistentWindows and remove auto start task
-
-  Step 2. if installed using winget, run "winget uninstall PersistentWindows", otherwise remove the directory containing PersistentWindows.exe
+For security, saved window layouts restore the positions of running applications only.
+The application no longer launches programs from captured command lines.
 
 ## Usage Instructions
 - Run `PersistentWindows.exe` (preferably as administrator). Note that this app has no main window and its icon is hidden in the System Tray area on the taskbar by default.
@@ -106,7 +62,7 @@ REG ADD "HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers
   * key-stroke events (only as webpage command shortcut), mouse click/scroll events and cursor position/shape in web browser when webpage commander window is activated (Alt + W)
 - The history of keyboard/mouse events is typically erased 1 second after received
 - Window information history is kept in ram or on the hard drive in LiteDB file format, waiting to be recalled by auto/manual restore
-- PersistentWindows periodically checks the github repository for software version upgrades. This can be disabled in the options menu.
+- PersistentWindows does not check for or download software updates.
   
 ## Known Issues
 -  If PersistentWindows is not invoked by auto-start task, it may malfunction on fractionally scaled display (such as 125%, 150% etc), it is strongly suggested to override the high DPI scaling property of PersistentWindows.exe to "Application" via Properties->Compatibility->Change high DPI settings dialog from explorer, user needs to capture windows to disk immediately after relaunching PW w/ the new DPI setting.

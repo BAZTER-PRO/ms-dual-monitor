@@ -53,5 +53,6 @@ jobs:
           )
           actual=$(gh api "$pr/files?per_page=100" --paginate --jq '.[].filename')
           test "$(printf '%s\n' "$actual" | sort)" = "$(printf '%s\n' "$expected" | sort)"
+          echo 'All PR, SHA, CI and file checks passed. Submitting bot review.'
           gh api "$pr/reviews" --method POST -f event=APPROVE -f commit_id="$HEAD_SHA" >/dev/null
           gh api "$pr/reviews" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == "3cf83fe71ff48a21b7a9f8b6ac1863b7de288ccd") | .html_url' | grep -q '^https://'

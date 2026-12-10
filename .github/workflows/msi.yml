@@ -1,0 +1,29 @@
+name: Build MSI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build application
+        shell: pwsh
+        run: msbuild Ninjacrab.PersistentWindows.Solution/Ninjacrab.PersistentWindows.Solution.sln /m /restore /p:Configuration=Release /v:minimal
+      - name: Build MSI
+        shell: pwsh
+        run: dotnet build installer/PersistentWindows.wixproj -c Release
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersistentWindows-5.78.0-msi
+          path: installer/bin/Release/PersistentWindows-5.78.0.msi
+          if-no-files-found: error

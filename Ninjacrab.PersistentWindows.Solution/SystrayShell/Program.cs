@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
@@ -15,7 +15,7 @@ namespace PersistentWindows.SystrayShell
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
-        public static readonly string ProjectUrl = "https://www.github.com/kangyu-california/PersistentWindows";
+        public static readonly string ProjectUrl = "https://github.com/BAZTER-PRO/ms-dual-monitor";
         public static readonly string Contributors = $@"{ProjectUrl}/graphs/contributors";
         public static System.Drawing.Icon IdleIcon = null;
         public static System.Drawing.Icon BusyIcon = null;
@@ -39,11 +39,6 @@ if not errorlevel 1 goto wait_to_finish";
         static bool silent = false; //suppress all balloon tip & sound prompt
         static bool notification = false; //pop balloon when auto restore
         static int delay_manual_capture = 5000; //in millisecond
-
-        // capture to db
-        static uint pid = 0;
-        static string commandline;
-        static int lineno = 0;
 
         [STAThread]
         static void Main(string[] args)
@@ -454,7 +449,6 @@ if not errorlevel 1 goto wait_to_finish";
 
             if (capture_disk.Length > 0)
             {
-                GetProcessInfo();
                 pwp.CaptureToDiskCmd(capture_disk);
                 return;
             }
@@ -529,10 +523,7 @@ if not errorlevel 1 goto wait_to_finish";
             systrayForm.autoUpgrade = auto_upgrade;
 
             if (relaunch_delay > 0)
-            {
-                Restart(relaunch_delay);
-                return;
-            }
+                Thread.Sleep(TimeSpan.FromSeconds(relaunch_delay));
 
             if (!waiting_taskbar)
             {
@@ -627,20 +618,9 @@ if not errorlevel 1 goto wait_to_finish";
 
         static public void Restart(int delay, bool hidden = true)
         {
-            Process p = new Process();
-            string batFile = Path.Combine(AppdataFolder, $"pw_restart.bat");
-            string content = WaitPwFinish;
-            content += $"\ntimeout /t {delay} /nobreak > NUL";
-            content += "\nstart \"\" /B \"" + Path.Combine(Application.StartupPath, Application.ProductName) + ".exe\" " + "-wait_taskbar " + Program.CmdArgs;
-            File.WriteAllText(batFile, content, System.Text.Encoding.Default);
-            p.StartInfo.FileName = batFile;
-            if (hidden)
-            {
-                p.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-                p.StartInfo.UseShellExecute = true;
-            }
-            p.Start();
-
+            if (delay > 0)
+                Thread.Sleep(TimeSpan.FromSeconds(delay));
+            Application.Restart();
             Log.Error("program restarted");
         }
 
@@ -826,7 +806,6 @@ if not errorlevel 1 goto wait_to_finish";
             capture_to_hdd_timer?.Dispose();
             capture_to_hdd_timer = new System.Threading.Timer(state =>
             {
-                GetProcessInfo();
                 pwp.BatchCaptureApplicationsOnCurrentDisplays(saveToDB : true);
 
                 capture_to_hdd_timer.Dispose();
@@ -1029,87 +1008,6 @@ if not errorlevel 1 goto wait_to_finish";
                 });
             else
                 systrayForm.UpdatePauseMenu();
-        }
-
-        static void GetProcessInfo()
-        {
-            Process process = new Process();
-
-            var os_version = Environment.OSVersion;
-            if (os_version.Version.Major < 10)
-            {
-                process.StartInfo.FileName = "wmic.exe";
-                //process.StartInfo.Arguments = "process get caption,commandline,processid /format:csv";
-                process.StartInfo.Arguments = "process get commandline,processid /format:csv";
-                process.OutputDataReceived += new DataReceivedEventHandler(OutputHandlerWmic);
-            }
-            else
-            {
-                process.StartInfo.FileName = "powershell.exe";
-                process.StartInfo.CreateNoWindow = true;
-                process.StartInfo.Arguments = "get-ciminstance win32_process | select processid,commandline | format-list";
-                process.OutputDataReceived += new DataReceivedEventHandler(OutputHandler);
-            }
-
-            process.StartInfo.UseShellExecute = false;
-            process.StartInfo.RedirectStandardOutput = true;
-            process.StartInfo.RedirectStandardError = false;
-
-
-            // Start process and handlers
-            process.Start();
-            process.BeginOutputReadLine();
-            //process.BeginErrorReadLine();
-            process.WaitForExit();
-
-            pid = 0;
-            lineno = 0;
-        }
-
-        static void OutputHandler(object sendingProcess, DataReceivedEventArgs outLine)
-        {
-            //* Do your stuff with the output (write to console/log/StringBuilder)
-            string line = outLine.Data;
-            lineno++;
-
-            if (string.IsNullOrEmpty(line))
-            {
-                if (pid != 0)
-                {
-                    pwp.processCmd[pid] = commandline;
-                }
-            }
-            else if (line.StartsWith("processid"))
-            {
-                uint.TryParse(line.Split(':')[1], out pid);
-            }
-            else if (line.StartsWith("commandline"))
-            {
-                commandline = line.Substring(14);
-            }
-            else if (line.Length > 14)
-            {
-                commandline += line.Substring(14);
-            }
-        }
-
-        static void OutputHandlerWmic(object sendingProcess, DataReceivedEventArgs outLine)
-        {
-            //* Do your stuff with the output (write to console/log/StringBuilder)
-            string line = outLine.Data;
-            if (string.IsNullOrEmpty(line))
-                return;
-            string[] fields = line.Split(',');
-            if (fields.Length < 3)
-                return;
-            uint processId;
-            if (uint.TryParse(fields[2], out processId))
-            {
-                if (!string.IsNullOrEmpty(fields[1]))
-                {
-                    pwp.processCmd[processId] = fields[1];
-                }
-            }
         }
 
         public static void LogError(string format, params object[] args)

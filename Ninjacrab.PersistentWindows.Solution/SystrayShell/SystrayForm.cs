@@ -51,6 +51,7 @@ namespace PersistentWindows.SystrayShell
         public SystrayForm(bool enable_upgrade_notice)
         {
             InitializeComponent();
+            upgradeNoticeMenuItem.Visible = false;
 
             if (File.Exists(Program.DisableUpgradeNotice))
                 upgradeNoticeMenuItem.Text = Lang.T("menu.enableUpgradeNotice");
@@ -284,72 +285,7 @@ namespace PersistentWindows.SystrayShell
 
         private void CheckUpgrade()
         {
-            ServicePointManager.Expect100Continue = true;
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var cli = new WebClient();
-            string data = cli.DownloadString($"{Program.ProjectUrl}/releases");
-
-            string latest_pattern = "releases/latest";
-            int index = data.IndexOf(latest_pattern);
-            index -= 256;
-            data = data.Substring(index, 256);
-            string pattern = "releases/tag/";
-            index = data.IndexOf(pattern);
-            string latestVersion = data.Substring(index + pattern.Length, data.Substring(index + pattern.Length, 6).LastIndexOf('"'));
-
-            string[] latest = latestVersion.Split('.');
-            int latest_major = Int32.Parse(latest[0]);
-            int latest_minor = Int32.Parse(latest[1]);
-
-            string[] current = Application.ProductVersion.Split('.');
-            int current_major = Int32.Parse(current[0]);
-            int current_minor = Int32.Parse(current[1]);
-
-            if (current_major < latest_major
-                || current_major == latest_major && current_minor < latest_minor)
-            {
-                notifyIconMain.ShowBalloonTip(5000, Lang.T("balloon.upgradeAvailable", Application.ProductName, latestVersion), Lang.T("balloon.upgradeNoticeHint"), ToolTipIcon.Info);
-                upgradeAvailableVersion = latestVersion;
-                upgradeNoticeMenuItem.Text = Lang.T("menu.upgradeTo", latestVersion);
-
-                if (!upgradeDownloaded.ContainsKey(latestVersion))
-                {
-                    string url = Program.ProjectUrl + "/releases";
-                    var os_version = Environment.OSVersion;
-                    if (os_version.Version.Major < 10)
-                        Process.Start(url);
-                    else if (os_version.Version.Build < 22000)
-                        Process.Start(url);
-                    /* windows 11
-                    else
-                        Process.Start(new ProcessStartInfo(url));
-                    */
-
-                    var src_file = $"{Program.ProjectUrl}/releases/download/{latestVersion}/{System.Windows.Forms.Application.ProductName}{latestVersion}.zip";
-                    var dst_file = $"{Program.AppdataFolder}/upgrade.zip";
-                    var dst_dir = Path.Combine($"{Program.AppdataFolder}", "upgrade");
-                    var install_dir = Application.StartupPath;
-
-                    {
-                        cli.DownloadFile(src_file, dst_file);
-                        if (Directory.Exists(dst_dir))
-                            Directory.Delete(dst_dir, true);
-                        ZipFile.ExtractToDirectory(dst_file, dst_dir);
-                        upgradeDownloaded[latestVersion] = true;
-
-                        string batFile = Path.Combine(Program.AppdataFolder, $"pw_upgrade.bat");
-                        string content = Program.WaitPwFinish;
-                        content += $"\ncopy /Y \"{dst_dir}\\*.*\" \"{install_dir}\"";
-                        content += "\nstart \"\" /B \"" + Path.Combine(install_dir, Application.ProductName) + ".exe\" " + Program.CmdArgs;
-                        File.WriteAllText(batFile, content, System.Text.Encoding.Default);
-
-                        if (autoUpgrade)
-                            Upgrade();
-                        else
-                            notifyIconMain.Icon = Program.UpdateIcon;
-                    }
-                }
-            }
+            // Releases are installed manually from this repository.
         }
 
         private void Exit()
@@ -370,11 +306,7 @@ namespace PersistentWindows.SystrayShell
 
         private void Upgrade()
         {
-            Program.WriteDataDump();
-
-            string batFile = Path.Combine(Program.AppdataFolder, "pw_upgrade.bat");
-            Process.Start(batFile);
-            Exit();
+            // In-app updates are disabled.
         }
 
         private void CaptureWindowToDisk(object sender, EventArgs e)
@@ -553,37 +485,7 @@ namespace PersistentWindows.SystrayShell
 
         private void PauseResumeUpgradeNotice(Object sender, EventArgs e)
         {
-            if (upgradeAvailableVersion != null)
-            {
-                Upgrade();
-            }
-            else if (upgradeNoticeOn)
-            {
-                upgradeNoticeOn = false;
-                upgradeNoticeMenuItem.Text = Lang.T("menu.enableUpgradeNotice");
-                try
-                {
-                    File.Create(Program.DisableUpgradeNotice);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex.ToString());
-                }
-            }
-            else //upgrade notices are currently off
-            {
-                upgradeNoticeOn = true;
-                upgradeNoticeMenuItem.Text = Lang.T("menu.disableUpgradeNotice");
-                CheckUpgradeSafe();
-                try
-                {
-                    File.Delete(Program.DisableUpgradeNotice);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex.ToString());
-                }
-            }
+            // In-app updates are disabled.
         }
 
         private void SelectLanguage(Object sender, EventArgs e)

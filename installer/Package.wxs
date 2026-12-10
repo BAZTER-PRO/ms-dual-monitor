@@ -1,0 +1,43 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="PersistentWindows" Manufacturer="BAZTER PRO" Version="5.78.0" UpgradeCode="c30d7d7a-f63e-41b2-8df1-459e6108ed23" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+      <Directory Id="INSTALLFOLDER" Name="PersistentWindows">
+        <Component Id="MainExecutable" Guid="d51040fb-f254-46dd-885e-5aa51cc5a0b3">
+          <File Id="MainExe" Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\PersistentWindows.exe">
+            <Shortcut Id="StartupShortcut" Directory="StartupFolder" Name="PersistentWindows" Description="Restore window positions at sign-in" Advertise="no" />
+          </File>
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="MainExecutable" Type="integer" Value="1" KeyPath="yes" />
+          <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+          <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+        </Component>
+        <Component Id="CommonLibrary" Guid="4679d874-5155-4efc-b28a-a29538f5e974">
+          <File Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\PersistentWindows.Common.dll" />
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="CommonLibrary" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+        <Component Id="LiteDatabase" Guid="d1649d2b-0fca-4458-83f2-f2427c88115c">
+          <File Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\LiteDB.dll" />
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="LiteDatabase" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+        <Component Id="AppConfiguration" Guid="68a12c60-0ed9-4df9-8161-b554a0df7a03">
+          <File Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\PersistentWindows.exe.config" />
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="AppConfiguration" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+        <Component Id="Translations" Guid="b7313e79-014f-49fd-92f0-c8150b7d02d8">
+          <File Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\translations.json" />
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="Translations" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="StartupFolder" />
+    <Feature Id="MainFeature" Title="PersistentWindows" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="CommonLibrary" />
+      <ComponentRef Id="LiteDatabase" />
+      <ComponentRef Id="AppConfiguration" />
+      <ComponentRef Id="Translations" />
+    </Feature>
+  </Package>
+</Wix>

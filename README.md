@@ -37,6 +37,11 @@ want to update. The application does not download or install releases itself.
 For security, saved window layouts restore the positions of running applications only.
 The application no longer launches programs from captured command lines.
 
+### Windows on ARM
+
+The Build workflow publishes a native ARM64 ZIP for Windows 11 on ARM with
+.NET Framework 4.8.1. The ARM64 build and the MSI use the same source on `main`.
+
 ## Usage Instructions
 - Run `PersistentWindows.exe` (preferably as administrator). Note that this app has no main window and its icon is hidden in the System Tray area on the taskbar by default.
 - To have the icon always appear on the taskbar, flip on the PersistentWindows item in the taskbar settings.
@@ -46,7 +51,7 @@ The application no longer launches programs from captured command lines.
   ![image](https://github.com/kangyu-california/PersistentWindows/assets/59128756/6a196d75-7d86-4bd3-8873-4a4d65cb3c30)
 
 - To restore the taskbar position, avoid moving mouse when the icon turns red.
-- When software upgrades are available, a notice will show up in the menu.
+- To disable Webpage Commander, start the app with `-webpage_commander_window=0`.
 
 ## Privacy Statement
 - PersistentWindows performs its duty by collecting following information:

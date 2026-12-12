@@ -12,7 +12,7 @@ The package and public test certificate are written to `bin\Store`. The developm
 
 Launch **Dual Monitor Layouts (Test)** once from Start. The Windows startup task registers on the first launch and is enabled for the next sign-in. Use **Startup apps…** from the tray or **Windows Settings → Apps → Startup** to disable it. Test both sign-ins in an isolated Windows session.
 
-The [Build workflow](../.github/workflows/build.yml) builds signed test packages on GitHub-hosted Windows x64 and ARM64 runners, installs and launches each package, and checks its registered manifest. The workflow artifacts include the test packages, public certificates, and corresponding source.
+The [Build workflow](../.github/workflows/build.yml) builds signed test packages on GitHub-hosted Windows x64 and ARM64 runners, installs and launches each package in headless mode, and checks its registered manifest. The workflow artifacts include the test packages, public certificates, and corresponding source.
 
 ## Store package
 

@@ -32,7 +32,7 @@ public static class PackagedAppLauncher
         try
         {
             uint processId;
-            manager.ActivateApplication(appId, "-splash=0 -webpage_commander_window=0", 0, out processId);
+            manager.ActivateApplication(appId, "-nogui -splash=0 -webpage_commander_window=0", 0, out processId);
             return processId;
         }
         finally
@@ -44,9 +44,14 @@ public static class PackagedAppLauncher
 '@
 
 $certificatePath = [IO.Path]::ChangeExtension($PackagePath, '.cer')
-$certificate = Import-Certificate -FilePath $certificatePath -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople'
+$certificate = [Security.Cryptography.X509Certificates.X509Certificate2]::new($certificatePath)
+$trustedPath = "Cert:\LocalMachine\TrustedPeople\$($certificate.Thumbprint)"
+$addedTrust = !(Test-Path -LiteralPath $trustedPath)
 $appProcess = $null
 try {
+    if ($addedTrust) {
+        Import-Certificate -FilePath $certificatePath -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+    }
     Add-AppxPackage -Path $PackagePath
     $package = Get-AppxPackage -Name $identity
     if (!$package) { throw 'Test package installation was not registered.' }
@@ -61,19 +66,31 @@ try {
     $processId = [PackagedAppLauncher]::Launch("$($package.PackageFamilyName)!$($app.Id)")
     $appProcess = Get-Process -Id $processId
     $expectedPath = Join-Path $package.InstallLocation $app.Executable
-    if ($appProcess.Path -ne $expectedPath -or $appProcess.WaitForExit(5000)) {
-        throw 'The installed application did not remain running after launch.'
+    if ($appProcess.WaitForExit(5000)) {
+        throw "The installed application exited after launch with code $($appProcess.ExitCode)."
     }
-    Write-Host "Installed and launched $($package.PackageFullName). Its manifest declares the enabled sign-in startup task."
+    if ($appProcess.Path -ne $expectedPath) {
+        throw "Expected activation of '$expectedPath', got '$($appProcess.Path)'."
+    }
+    Write-Host "Installed and launched $($package.PackageFullName) in headless mode. Its manifest declares the enabled sign-in startup task."
+} catch {
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-2) } -ErrorAction SilentlyContinue |
+        Where-Object { $_.Message -match 'PersistentWindows\.exe' } |
+        Select-Object -First 5 -ExpandProperty Message |
+        Write-Host
+    throw
 } finally {
     try {
         if ($appProcess -and !$appProcess.HasExited) {
-            Stop-Process -InputObject $appProcess
+            Stop-Process -InputObject $appProcess -ErrorAction SilentlyContinue
             $null = $appProcess.WaitForExit(5000)
         }
         $installed = Get-AppxPackage -Name $identity
         if ($installed) { Remove-AppxPackage -Package $installed.PackageFullName }
     } finally {
-        Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($certificate.Thumbprint)"
+        if ($addedTrust -and (Test-Path -LiteralPath $trustedPath)) {
+            Remove-Item -LiteralPath $trustedPath
+        }
+        $certificate.Dispose()
     }
 }

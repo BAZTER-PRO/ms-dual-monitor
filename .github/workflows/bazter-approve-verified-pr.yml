@@ -1,0 +1,51 @@
+name: Approve verified pull request
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Pull request number
+        required: true
+      head_sha:
+        description: Reviewed head commit
+        required: true
+      base_sha:
+        description: Reviewed base commit
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  approve:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1490551875'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pull_request }}
+      HEAD_SHA: ${{ inputs.head_sha }}
+      BASE_SHA: ${{ inputs.base_sha }}
+    steps:
+      - name: Verify CI and submit review
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          for workflow in build.yml msi.yml; do
+            gh api -X GET "$repo/actions/workflows/$workflow/runs" \
+              -f head_sha="$HEAD_SHA" -f event=pull_request \
+              --jq '.workflow_runs[0] | [.status, .conclusion] | @tsv' |
+              grep -Fx $'completed\tsuccess'
+          done
+          gh api "$repo/pulls/$PR" | jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '
+            .state == "open" and (.draft | not) and .base.ref == "main"
+            and .head.sha == $head and .base.sha == $base
+            and .head.repo.id == .base.repo.id
+          '
+          gh api "$repo/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA" \
+            -f body="Reviewed head $HEAD_SHA against base $BASE_SHA. Both build workflows passed."

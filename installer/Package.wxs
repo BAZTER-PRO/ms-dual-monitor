@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="PersistentWindows" Manufacturer="BAZTER PRO" Version="5.78.0" UpgradeCode="c30d7d7a-f63e-41b2-8df1-459e6108ed23" Scope="perUser">
+  <Package Name="PersistentWindows" Manufacturer="BAZTER PRO" Version="5.78.2" UpgradeCode="c30d7d7a-f63e-41b2-8df1-459e6108ed23" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder">
@@ -29,6 +29,11 @@
           <File Source="..\Ninjacrab.PersistentWindows.Solution\SystrayShell\bin\Release\translations.json" />
           <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="Translations" Type="integer" Value="1" KeyPath="yes" />
         </Component>
+        <Component Id="LicenseNotices" Guid="6e7604e9-957a-4c36-9a39-f27f29769694">
+          <File Source="..\LICENSE" Name="GPL-3.0.txt" />
+          <File Source="..\store\LiteDB-LICENSE.txt" Name="LiteDB-MIT.txt" />
+          <RegistryValue Root="HKCU" Key="Software\BAZTER PRO\PersistentWindows\Installer" Name="LicenseNotices" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
       </Directory>
       </Directory>
     </StandardDirectory>
@@ -39,6 +44,7 @@
       <ComponentRef Id="LiteDatabase" />
       <ComponentRef Id="AppConfiguration" />
       <ComponentRef Id="Translations" />
+      <ComponentRef Id="LicenseNotices" />
     </Feature>
   </Package>
 </Wix>

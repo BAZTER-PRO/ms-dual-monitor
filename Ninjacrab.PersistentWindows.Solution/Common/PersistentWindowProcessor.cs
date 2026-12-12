@@ -4356,12 +4356,18 @@ namespace PersistentWindows.Common
             }
         }
 
-        private void HideWindow(IntPtr hWnd)
+        private bool TryHideWindow(IntPtr hWnd)
         {
-            TrySendSyncCommand(hWnd, User32.WM_SYSCOMMAND, User32.SC_MINIMIZE);
+            // Leave the window visible if its UI thread has not handled the minimize.
+            // A deferred minimize alone would no longer match this hide operation.
+            if (slowResponseWindows.Contains(hWnd) ||
+                !TrySendSyncCommand(hWnd, User32.WM_SYSCOMMAND, User32.SC_MINIMIZE, deferOnTimeout: false))
+                return false;
+
             uint style = (uint)User32.GetWindowLong(hWnd, User32.GWL_STYLE);
             style &= ~(uint)WindowStyleFlags.VISIBLE;
             User32.SetWindowLong(hWnd, User32.GWL_STYLE, style);
+            return true;
         }
 
         // Sends a sync command with a short timeout so a slow target (e.g. Brave during GPU resume from monitor standby)
@@ -5012,8 +5018,8 @@ namespace PersistentWindows.Common
                             User32.ShowWindow(hWnd, (int)ShowWindowCommands.Hide);
                             continue;
                         }
-                        HideWindow(hWnd);
-                        Log.Error("keep invisible window {0}", GetWindowTitle(hWnd));
+                        if (TryHideWindow(hWnd))
+                            Log.Error("keep invisible window {0}", GetWindowTitle(hWnd));
                         continue;
                     }
                     if (prevDisplayMetrics.IsInvisible || restoreTimes > 0)

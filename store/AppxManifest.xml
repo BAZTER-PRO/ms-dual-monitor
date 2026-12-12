@@ -6,7 +6,7 @@
          IgnorableNamespaces="uap desktop rescap">
   <Identity Name="BAZTERPRO.DualMonitorLayouts.Test"
             Publisher="CN=Dual Monitor Layouts Test"
-            Version="5.78.1.0"
+            Version="5.78.2.0"
             ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Dual Monitor Layouts</DisplayName>

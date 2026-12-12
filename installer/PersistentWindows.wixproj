@@ -1,6 +1,6 @@
 <Project Sdk="WixToolset.Sdk/4.0.6">
   <PropertyGroup>
     <OutputType>Package</OutputType>
-    <OutputName>PersistentWindows-5.78.0</OutputName>
+    <OutputName>PersistentWindows-5.78.2</OutputName>
   </PropertyGroup>
 </Project>

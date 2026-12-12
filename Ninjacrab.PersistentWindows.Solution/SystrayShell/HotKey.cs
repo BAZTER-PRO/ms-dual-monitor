@@ -90,13 +90,13 @@ namespace PersistentWindows.SystrayShell
                                 uint processId;
                                 User32.GetWindowThreadProcessId(fgWnd, out processId);
                                 string procPath = PersistentWindowProcessor.GetProcExePath(processId);
-                                Process.Start(procPath, Program.ProjectUrl + "/blob/master/webpage_commander.md");
+                                Process.Start(procPath, Program.ProjectUrl + "/blob/main/webpage_commander.md");
                             }
                             catch (Exception ex)
                             {
                                 Log.Error(ex.ToString());
                                 Program.systrayForm.notifyIconMain.ShowBalloonTip(8000, Lang.T("balloon.webCommanderInvoked"), Lang.T("balloon.webCommanderRevoke"), ToolTipIcon.Info);
-                                Process.Start(Program.ProjectUrl + "/blob/master/webpage_commander.md");
+                                Process.Start(Program.ProjectUrl + "/blob/main/webpage_commander.md");
                             }
                         }
                     }

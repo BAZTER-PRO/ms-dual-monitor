@@ -457,9 +457,10 @@ if not errorlevel 1 goto wait_to_finish";
             DisableUpgradeNotice = Path.Combine(AppdataFolder, "disable_upgrade_notice");
 
             // default icons
-            var iconHandle = (legacy_icon ? Properties.Resources.pwIcon2: Properties.Resources.pwIcon).GetHicon();
-            IdleIcon = System.Drawing.Icon.FromHandle(iconHandle);
-            iconHandle = (legacy_icon ? Properties.Resources.pwIconBusy2 : Properties.Resources.pwIconBusy).GetHicon();
+            IdleIcon = legacy_icon
+                ? System.Drawing.Icon.FromHandle(Properties.Resources.pwIcon2.GetHicon())
+                : Properties.Resources.pwIcon;
+            var iconHandle = (legacy_icon ? Properties.Resources.pwIconBusy2 : Properties.Resources.pwIconBusy).GetHicon();
             BusyIcon = System.Drawing.Icon.FromHandle(iconHandle);
             iconHandle = (legacy_icon ? Properties.Resources.pwIconUpdate2 : Properties.Resources.pwIconUpdate).GetHicon();
             UpdateIcon = System.Drawing.Icon.FromHandle(iconHandle);

@@ -92,3 +92,57 @@ jobs:
         with:
           name: PersistentWindows-ARM64
           path: PersistentWindows-ARM64.zip
+
+  build-msix:
+    name: MSIX (${{ matrix.architecture }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x64
+            runner: windows-latest
+          - architecture: arm64
+            runner: windows-11-arm
+    env:
+      PACKAGE_ARCHITECTURE: ${{ matrix.architecture }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: ${{ matrix.architecture }}
+
+      - name: Build and sign test MSIX
+        shell: powershell
+        run: |
+          $package = .\store\Build-Msix.ps1 -Development -Architecture $env:PACKAGE_ARCHITECTURE |
+            ForEach-Object { if ($_ -is [IO.FileInfo]) { $_ } else { Write-Host $_ } }
+          if (!$package) { throw 'The build did not return an MSIX package.' }
+          "TEST_MSIX=$($package.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify installation and launch
+        shell: powershell
+        run: .\store\Test-Msix.ps1 -PackagePath $env:TEST_MSIX
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DualMonitorLayouts-MSIX-${{ matrix.architecture }}-test
+          path: |
+            bin/Store/*-test.msix
+            bin/Store/*-test.cer
+          if-no-files-found: error
+
+      - name: Archive corresponding source
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: git archive --format=zip --prefix=DualMonitorLayouts/ --output=bin/Store/DualMonitorLayouts-source.zip HEAD
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.architecture == 'x64'
+        with:
+          name: DualMonitorLayouts-source
+          path: bin/Store/DualMonitorLayouts-source.zip
+          if-no-files-found: error

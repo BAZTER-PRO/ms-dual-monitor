@@ -42,6 +42,9 @@ The application no longer launches programs from captured command lines.
 The Build workflow publishes a native ARM64 ZIP for Windows 11 on ARM with
 .NET Framework 4.8.1. The ARM64 build and the MSI use the same source on `main`.
 
+See [Microsoft Store packaging](store/README.md) for the MSIX build, listing assets,
+and Windows sign-in startup behavior.
+
 ## Usage Instructions
 - Run `PersistentWindows.exe` (preferably as administrator). Note that this app has no main window and its icon is hidden in the System Tray area on the taskbar by default.
 - To have the icon always appear on the taskbar, flip on the PersistentWindows item in the taskbar settings.

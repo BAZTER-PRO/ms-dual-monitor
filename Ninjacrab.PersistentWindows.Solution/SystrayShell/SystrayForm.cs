@@ -30,6 +30,7 @@ namespace PersistentWindows.SystrayShell
 
         private ToolStripMenuItem languageMenuItem;
         private ToolStripMenuItem rulesMenuItem;
+        private ToolStripMenuItem startupAppsMenuItem;
         private RulesDialog rulesDialog = null;
         private bool upgradeNoticeOn = true;
         private bool webpageCommanderOn = true;
@@ -57,7 +58,7 @@ namespace PersistentWindows.SystrayShell
                 upgradeNoticeMenuItem.Text = Lang.T("menu.enableUpgradeNotice");
             else if (!enable_upgrade_notice)
             {
-                File.Create(Program.DisableUpgradeNotice);
+                using (File.Create(Program.DisableUpgradeNotice)) { }
                 upgradeNoticeMenuItem.Text = Lang.T("menu.enableUpgradeNotice");
             }
             else
@@ -83,6 +84,12 @@ namespace PersistentWindows.SystrayShell
                 languageMenuItem.DropDownItems.Add(item);
             }
             contextMenuStripSysTray.Items.Insert(contextMenuStripSysTray.Items.IndexOf(aboutToolStripMenuItem), languageMenuItem);
+            if (Environment.OSVersion.Version.Major >= 10)
+            {
+                startupAppsMenuItem = new ToolStripMenuItem();
+                startupAppsMenuItem.Click += OpenStartupApps;
+                contextMenuStripSysTray.Items.Insert(contextMenuStripSysTray.Items.IndexOf(aboutToolStripMenuItem), startupAppsMenuItem);
+            }
 
             // editor of the pause / exclusion lists, right below the pause item
             rulesMenuItem = new ToolStripMenuItem(Lang.T("menu.rules"));
@@ -499,6 +506,8 @@ namespace PersistentWindows.SystrayShell
         // re-apply every user-visible text in place, so switching language takes effect immediately
         private void ApplyLanguage()
         {
+            if (startupAppsMenuItem != null)
+                startupAppsMenuItem.Text = Lang.T("menu.startupApps");
             languageMenuItem.Text = Lang.T("menu.language");
             foreach (ToolStripMenuItem it in languageMenuItem.DropDownItems)
                 it.Checked = ((string)it.Tag) == Lang.CurrentLang;
@@ -525,7 +534,20 @@ namespace PersistentWindows.SystrayShell
 
         private void AboutToolStripMenuItemClickHandler(object sender, EventArgs e)
         {
-            Process.Start(Program.ProjectUrl + "/blob/master/Help.md");
+            Process.Start(Program.ProjectUrl + "/blob/main/Help.md");
+        }
+
+        private void OpenStartupApps(object sender, EventArgs e)
+        {
+            try
+            {
+                Process.Start("ms-settings:startupapps");
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                MessageBox.Show(Lang.T("startup.openFailed"), Application.ProductName,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         protected override void SetVisibleCore(bool value)

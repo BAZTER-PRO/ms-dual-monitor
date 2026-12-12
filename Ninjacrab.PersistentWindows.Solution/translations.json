@@ -1,4 +1,10 @@
 {
+  "menu.startupApps": {
+    "en": "Startup apps…"
+  },
+  "startup.openFailed": {
+    "en": "Open Windows Settings, then choose Apps > Startup to manage automatic sign-in launch."
+  },
   "menu.captureDisk": {
     "en": "Capture windows to disk",
     "zh": "保存窗口布局(&C)",

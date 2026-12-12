@@ -48,7 +48,7 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>Resources\pwIcon.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\DualMonitor.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup />
   <PropertyGroup />
@@ -121,6 +121,7 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Resources\DualMonitor.ico" />
     <None Include="Resources\pwIconBusy.png" />
   </ItemGroup>
   <ItemGroup>

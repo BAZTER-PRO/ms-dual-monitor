@@ -63,10 +63,10 @@ namespace PersistentWindows.SystrayShell.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap pwIcon {
+        internal static System.Drawing.Icon pwIcon {
             get {
                 object obj = ResourceManager.GetObject("pwIcon", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((System.Drawing.Icon)(obj));
             }
         }
         

@@ -12,7 +12,8 @@ permissions:
 jobs:
   build-anycpu:
     name: Release AnyCPU
-    runs-on: windows-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Windows, X64, bazter-windows-ci]
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +51,8 @@ jobs:
 
   build-arm64:
     name: Release ARM64 (native)
-    runs-on: windows-11-arm
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Windows, ARM64]
     steps:
       - uses: actions/checkout@v4
 
@@ -95,15 +97,16 @@ jobs:
 
   build-msix:
     name: MSIX (${{ matrix.architecture }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - architecture: x64
-            runner: windows-latest
+            runner: [self-hosted, Windows, X64, bazter-windows-ci]
           - architecture: arm64
-            runner: windows-11-arm
+            runner: [self-hosted, Windows, ARM64]
     env:
       PACKAGE_ARCHITECTURE: ${{ matrix.architecture }}
     steps:

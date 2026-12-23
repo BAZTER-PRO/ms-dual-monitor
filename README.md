@@ -3,6 +3,12 @@
 
 This project addresses a long-standing [issue](https://answers.microsoft.com/en-us/windows/forum/windows_10-hardware/windows-10-multiple-display-windows-are-moved-and/2b9d5a18-45cc-4c50-b16e-fd95dbf27ff3?page=1&auth=1) in Windows 7, 10, and 11, where windows get repositioned after events such as the system waking up, external monitor connections or disconnections, changes in monitor resolution (e.g., exiting full-screen gaming), or during RDP reconnections. The code was forked from [ninjacrab.com/persistent-windows](http://www.ninjacrab.com/persistent-windows/).
 
+> **This is a modified version.** BAZTER PRO has been changing it since December 2026. It is based on
+> [kangyu-california/PersistentWindows](https://github.com/kangyu-california/PersistentWindows), which has the history of the
+> original work. Main changes: programs are never launched from saved command lines, the self-updater was removed, and MSI and
+> MSIX packages were added. The [commit history](https://github.com/BAZTER-PRO/ms-dual-monitor/commits/main) lists every change
+> with its date. Like the original, it is licensed under the [GNU GPL v3](LICENSE) and comes without warranty.
+
 ## Original Description
 > What is PersistentWindows?
 >
@@ -23,13 +29,17 @@ this tool and not have to worry about re-arranging when all is back to normal.
 - Efficient window switching between foreground and background dual positions.
 - Pause/resume auto restore.
 - Manual MSI updates from this repository.
-- For more Features and Commands, take a look at the [Quick Help page](https://www.github.com/kangyu-california/PersistentWindows/blob/master/Help.md)
+- For more Features and Commands, take a look at the [Quick Help page](Help.md)
 
 ## Installation
 
 Install the BAZTER PRO MSI release from this repository. The per-user installer places
 PersistentWindows in LocalAppData and creates a Startup-folder shortcut, so it starts
 at the next sign-in. Uninstall it through Windows Settings; the shortcut is removed.
+
+If the original PersistentWindows is installed, remove it first: run its `uninstall.bat` as administrator, then
+`winget uninstall PersistentWindows` or delete its folder. Otherwise its logon task and this version both start at sign-in,
+and the second one reports that another instance is running. Saved layouts from the same version are kept.
 
 Updates are manual only. Download and install a new MSI from this repository when you
 want to update. The application does not download or install releases itself.
@@ -81,7 +91,7 @@ and Windows sign-in startup behavior.
   <img src="https://user-images.githubusercontent.com/59128756/187988981-b2564618-2724-4e1e-a718-cd0786a4251e.png" alt="wait chain" width="500"/>
 
 ## Tips To Digest Before Reporting A Bug or Enhancement Request
-- PersistentWindows provides a rich set of command line options for customization, check out [Quick Help page](https://www.github.com/kangyu-california/PersistentWindows/blob/master/Help.md) for a complete list of available options. [how to customize command line options](https://github.com/kangyu-california/PersistentWindows/discussions/313)
+- PersistentWindows provides a rich set of command line options for customization, check out [Quick Help page](Help.md) for a complete list of available options. [how to customize command line options](https://github.com/kangyu-california/PersistentWindows/discussions/313)
 - The window Z-order can be restored in addition to the two-dimentional layout. This feature is enabled for manual snapshot restore only. To turn on Z-order fix for automatic restore, run PersistentWindows with -fix_zorder=1
 - To help me diagnose a bug, please run Event Viewer, locate the "Windows Logs" -> "Application" section, then search for Event ID 9990 and 9999, and copy-paste the content of these events to the new issue report, as shown in the following example
   <img src="https://user-images.githubusercontent.com/59128756/190280503-a96ce57f-a6f0-4aad-9748-221bbb4f9207.png" alt="image" width="800"/>

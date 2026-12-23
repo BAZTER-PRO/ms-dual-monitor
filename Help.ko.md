@@ -37,12 +37,9 @@
   |-auto_restore_existing_window_to_last_capture=1 | PW 시작 시 이미 열려 있는 창을 마지막 캡처로 자동 복원합니다
   |-auto_restore_new_window_to_last_capture=0 | 새 창을 마지막으로 닫힌 위치로 자동 복원하는 기능을 끕니다
   |-pos_match_threshold 80 | 새 창 위치가 마지막으로 닫힌 위치에서 80픽셀 이내이면 자동으로 보정합니다. 기본값은 40입니다
-  | ‑auto_restore_missing_windows=1 | 디스크에서 복원할 때, 없는 창을 사용자에게 묻지 않고 복원합니다
-  | ‑auto_restore_missing_windows=2 | 시작할 때 디스크에서 없는 창을 자동으로 복원합니다. 없는 창을 복원하기 전에 창마다 사용자에게 묻습니다
-  | ‑auto_restore_missing_windows=3 | 시작할 때 디스크에서 없는 창을 사용자에게 묻지 않고 자동으로 복원합니다
-  | -invoke_multi_window_process_only_once=0 | 같은 프로세스의 창 여러 개를 데이터베이스에서 복원해야 할 때 응용 프로그램을 여러 번 실행합니다
-  | -check_upgrade=0 | PersistentWindows 업그레이드 확인을 끕니다
-  | -auto_upgrade=1 | 사용자 개입 없이 PersistentWindows를 자동으로 업그레이드합니다
+  | -auto_restore_missing_windows=1 | 디스크에서 복원할 때 실행 중이 아닌 프로그램 목록을 표시하지 않습니다. 닫힌 프로그램은 자동으로 시작되지 않습니다
+  | -auto_restore_missing_windows=2 | 시작할 때 디스크에서 창을 자동으로 복원합니다
+  | -auto_restore_missing_windows=3 | 위의 두 가지 모두
   | -dump_window_position_history=0 | 창 위치 기록 저장을 끕니다
   | -restore_snapshot "0" | 스냅샷 0을 복원하고 종료합니다. 스냅샷 ID의 범위는 [0-9a-z]와 "~" 또는 "`"이며, 뒤의 두 특수 ID는 마지막 자동 복원을 뜻합니다. 이 방법으로는 여러 단계에 걸친 복원을 할 수 없어 창의 Z 순서를 완전히 복원하지 못합니다
   | -capture_snapshot "0" | 스냅샷 0을 캡처하고 종료합니다

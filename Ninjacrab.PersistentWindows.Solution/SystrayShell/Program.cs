@@ -23,14 +23,10 @@ namespace PersistentWindows.SystrayShell
         public static string AppdataFolder = null;
         public static string DisableWebpageCommander = null;
         public static string DisableUpgradeNotice = null;
-        public static string CmdArgs;
+        private static string[] cmdArgs = new string[0];
         public static bool Gui = true;
         public static bool hotkey_window = true;
         public static uint hotkey = 'W'; //Alt + W
-        public static string WaitPwFinish = @":wait_to_finish
-timeout /t 2 /nobreak >nul
-tasklist | find ""PersistentWindows"" >nul
-if not errorlevel 1 goto wait_to_finish";
 
         private const int MaxSnapshots = 38; // 0-9, a-z, ` and final one for undo
 
@@ -87,7 +83,6 @@ if not errorlevel 1 goto wait_to_finish";
             bool auto_restore_missing_windows = false;
             bool auto_restore_from_db_at_startup = false;
             bool auto_restore_last_capture_at_startup = false;
-            bool launch_once_per_process_id = true;
             bool check_upgrade = false;
             bool auto_upgrade = false;
             bool legacy_icon = false;
@@ -97,11 +92,19 @@ if not errorlevel 1 goto wait_to_finish";
             string restore_disk = "";
             string capture_disk = "";
 
+            bool wait_exit = false;
+            int previous_process = 0;
+            cmdArgs = args;
+
             foreach (var arg in args)
             {
-                CmdArgs += arg + " ";
-
-                if (halt_restore > 1)
+                if (wait_exit)
+                {
+                    wait_exit = false;
+                    int.TryParse(arg, out previous_process);
+                    continue;
+                }
+                else if (halt_restore > 1)
                 {
                     halt_restore = 0;
                     pwp.haltRestore = (Int32)(float.Parse(arg) * 1000);
@@ -235,8 +238,11 @@ if not errorlevel 1 goto wait_to_finish";
                     case "-delay_restart":
                         delay_restart = 1;
                         break;
-                    case "-wait_taskbar":
+                    case Relaunch.SkipTaskbarCheck:
                         waiting_taskbar = true;
+                        break;
+                    case Relaunch.WaitForExit:
+                        wait_exit = true;
                         break;
                     case "-delay_manual_capture":
                         delay_manual_capture = 1;
@@ -366,9 +372,6 @@ if not errorlevel 1 goto wait_to_finish";
                         pwp.autoRestoreLiveWindowsFromDb = false;
                         Log.Error("turn off auto restore db for new session");
                         break;
-                    case "-invoke_multi_window_process_only_once=0":
-                        launch_once_per_process_id = false;
-                        break;
                     case "-check_upgrade=0":
                         check_upgrade = false;
                         break;
@@ -402,6 +405,9 @@ if not errorlevel 1 goto wait_to_finish";
                         break;
                 }
             }
+
+            if (previous_process != 0)
+                Relaunch.WaitForPrevious(previous_process);
 
             string productName = System.Windows.Forms.Application.ProductName;
             string appDataFolder = redirect_appdata.Length > 0 ? redirect_appdata :
@@ -558,7 +564,6 @@ if not errorlevel 1 goto wait_to_finish";
             pwp.fixUnminimizedWindow = fix_unminimized_window;
             pwp.promptSessionRestore = prompt_session_restore;
             pwp.autoRestoreMissingWindows = auto_restore_missing_windows;
-            pwp.launchOncePerProcessId = launch_once_per_process_id;
             if (ignore_process.Length > 0)
                 pwp.SetIgnoreProcess(ignore_process);
 
@@ -613,16 +618,17 @@ if not errorlevel 1 goto wait_to_finish";
                 Log.Error("taskbar not ready, restart PersistentWindows");
             }
 
-            Restart(1);
+            Thread.Sleep(TimeSpan.FromSeconds(1));
+            Restart();
             return false;
         }
 
-        static public void Restart(int delay, bool hidden = true)
+        /// <summary>The caller must exit afterwards: the new copy waits for it.</summary>
+        static public void Restart()
         {
-            if (delay > 0)
-                Thread.Sleep(TimeSpan.FromSeconds(delay));
-            Application.Restart();
-            Log.Error("program restarted");
+            using (Process current = Process.GetCurrentProcess())
+            using (Process.Start(new ProcessStartInfo(Application.ExecutablePath, Relaunch.Arguments(cmdArgs, current.Id)) { UseShellExecute = false }))
+                Log.Error("program restarted");
         }
 
         public static void ShowRestoreTip()

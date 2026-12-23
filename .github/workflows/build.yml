@@ -17,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test the restart logic
+        shell: pwsh
+        run: ./tests/Test-Relaunch.ps1
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 

@@ -209,6 +209,12 @@
     "ko": "창 배치 복원을 진행합니다",
     "it": "Procedi al ripristino delle finestre"
   },
+  "msg.missingPrograms": {
+    "en": "These programs were open when the layout was saved. Start them, then restore the windows again:",
+    "zh": "保存布局时以下程序正在运行。请先启动它们，然后再次恢复窗口：",
+    "ko": "배치를 저장할 때 다음 프로그램이 열려 있었습니다. 프로그램을 시작한 다음 창을 다시 복원하세요:",
+    "it": "Questi programmi erano aperti quando il layout è stato salvato. Avviali, poi ripristina di nuovo le finestre:"
+  },
   "msg.switchVirtualDesktop": {
     "en": "Switch to another virtual desktop to restore windows",
     "zh": "请切换到其他虚拟桌面后再恢复窗口",

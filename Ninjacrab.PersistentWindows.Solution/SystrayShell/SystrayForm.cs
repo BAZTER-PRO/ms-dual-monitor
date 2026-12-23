@@ -565,7 +565,7 @@ namespace PersistentWindows.SystrayShell
         {
             bool ctrl_key_pressed = (User32.GetKeyState(0x11) & 0x8000) != 0;
             if (ctrl_key_pressed)
-                Program.Restart(2, hidden:false);
+                Program.Restart();
             Exit();
         }
 

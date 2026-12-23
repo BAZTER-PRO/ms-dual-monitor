@@ -133,7 +133,6 @@ namespace PersistentWindows.Common
         public bool autoRestoreMissingWindows = false;
         public bool autoRestoreLiveWindowsFromDb = true; //for new display session, autorestore live windows using data from db (without resurrecting dead one)
         public bool autoRestoreNewWindowToLastCapture = true;
-        public bool launchOncePerProcessId = true;
         private int restoreTimes = 0; //multiple passes need to fully restore
         private Object restoreLock = new object();
         private Object dbLock = new object();
@@ -5284,81 +5283,40 @@ namespace PersistentWindows.Common
 
             if (restoringFromDB && restoreTimes == 0 && !autoInitialRestoreFromDB) using (var persistDB = new LiteDatabase(persistDbName))
             {
-                HashSet<uint> dbMatchProcess = new HashSet<uint>(); // db entry (process id) matches existing window
-                var db = persistDB.GetCollection<ApplicationDisplayMetrics>(dbDisplayKey);
-
-                // launch missing process according to db
-                var list = new List<ApplicationDisplayMetrics>(db.FindAll());
-                if (VirtualDesktop.Enabled())
-                {
-                    //sort windows by virtual desktop
-                    list.Sort(delegate (ApplicationDisplayMetrics adm1, ApplicationDisplayMetrics adm2)
-                    {
-                        if (adm1.Guid != adm2.Guid)
-                            return adm1.Guid.ToString().CompareTo(adm2.Guid.ToString());
-                        return 0;
-                    });
-                }
-
-                var i = 0; //.bat file id
-                bool yes_to_all = autoRestoreMissingWindows;
-                foreach (var curDisplayMetrics in list)
-                {
-                    if (curDisplayMetrics.IsInvisible)
-                        continue;
-
-                    // saved to disk before the user excluded it: do not offer to launch it again
-                    if (Rules.IsExcludedProcess(curDisplayMetrics.ProcessName) || Rules.IsExcludedTitle(curDisplayMetrics.Title))
-                        continue;
-
-                    if (dbMatchWindow.Contains(curDisplayMetrics.Id))
-                        continue;
-
-                    if (launchOncePerProcessId)
-                    {
-                        if (dbMatchProcess.Contains(curDisplayMetrics.ProcessId))
-                            continue;
-
-                        dbMatchProcess.Add(curDisplayMetrics.ProcessId);
-                    }
-
-                    if (!yes_to_all)
-                    {
-                        var runProcessDlg = new LaunchProcess(curDisplayMetrics.ProcessName, curDisplayMetrics.Title);
-                        runProcessDlg.TopMost = true;
-                        runProcessDlg.Icon = icon;
-                        if (VirtualDesktop.Enabled() && curDisplayMetrics.Guid != Guid.Empty && curDisplayMetrics.Guid != curVirtualDesktop)
-                        {
-                            System.Windows.Forms.MessageBox.Show(Lang.T("msg.switchVirtualDesktop"),
-                                System.Windows.Forms.Application.ProductName,
-                                System.Windows.Forms.MessageBoxButtons.OK,
-                                System.Windows.Forms.MessageBoxIcon.Information,
-                                System.Windows.Forms.MessageBoxDefaultButton.Button1,
-                                System.Windows.Forms.MessageBoxOptions.DefaultDesktopOnly
-                            );
-                            VirtualDesktop.MoveWindowToDesktop(runProcessDlg.Handle, curDisplayMetrics.Guid);
-                        }
-                        runProcessDlg.ShowDialog();
-
-                        bool no_to_all = runProcessDlg.buttonName.Equals("NoToAll");
-                        if (no_to_all)
-                            break;
-
-                        var no_set = new HashSet<string>() { "No", "None" };
-                        if (no_set.Contains(runProcessDlg.buttonName))
-                            continue;
-
-                        yes_to_all = runProcessDlg.buttonName.Equals("YesToAll");
-                    }
-
-                    // Saved command lines are untrusted. Restore positions only; never execute them.
-
-                }
+                // Saved command lines are untrusted, so closed programs are never started: tell the user which ones are missing.
+                var missing = persistDB.GetCollection<ApplicationDisplayMetrics>(dbDisplayKey).FindAll()
+                    .Where(window => !window.IsInvisible
+                        && !dbMatchWindow.Contains(window.Id)
+                        && !Rules.IsExcludedProcess(window.ProcessName)
+                        && !Rules.IsExcludedTitle(window.Title))
+                    .Select(window => window.ProcessName)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (missing.Count > 0 && !autoRestoreMissingWindows)
+                    ShowMissingPrograms(missing);
             }
 
             return extra_restore;
         }
 
+
+        private static void ShowMissingPrograms(List<string> names)
+        {
+            const int maxNames = 20;
+            string list = string.Join("\n", names.Take(maxNames)) + (names.Count > maxNames ? "\n…" : "");
+            // The restore must not wait for the answer.
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                User32.SetThreadDpiAwarenessContextSafe();
+                System.Windows.Forms.MessageBox.Show(Lang.T("msg.missingPrograms") + "\n\n" + list,
+                    System.Windows.Forms.Application.ProductName,
+                    System.Windows.Forms.MessageBoxButtons.OK,
+                    System.Windows.Forms.MessageBoxIcon.Information,
+                    System.Windows.Forms.MessageBoxDefaultButton.Button1,
+                    System.Windows.Forms.MessageBoxOptions.DefaultDesktopOnly);
+            });
+        }
 
         public static string GetProcExePath(uint proc_id)
         {

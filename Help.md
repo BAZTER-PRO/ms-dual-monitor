@@ -37,12 +37,9 @@
   |-auto_restore_existing_window_to_last_capture=1 | Turn on auto restore existing window from last capture upon PW start
   |-auto_restore_new_window_to_last_capture=0 | Turn off auto restore new window to last killed position
   |-pos_match_threshold 80 | Auto correct new window position to last killed position within range of 80 pixels, default is 40
-  | ‑auto_restore_missing_windows=1 | When restoring from disk, restore missing windows without prompting the user
-  | ‑auto_restore_missing_windows=2 | At startup, automatically restore missing windows from disk. The user will be prompted before restoring each missing window
-  | ‑auto_restore_missing_windows=3 | At startup, automatically restore missing windows from disk without prompting the user
-  | -invoke_multi_window_process_only_once=0 | Launch an application multiple times when multiple windows of the same process need to be restored from the database.
-  | -check_upgrade=0 | Disable the PersistentWindows upgrade check
-  | -auto_upgrade=1 | Upgrade PersistentWindows automatically without user interaction
+  | -auto_restore_missing_windows=1 | When restoring from disk, do not list the programs that are not running. Closed programs are never started automatically
+  | -auto_restore_missing_windows=2 | At startup, automatically restore windows from disk
+  | -auto_restore_missing_windows=3 | Both of the above
   | -dump_window_position_history=0 | Disable window position history dump
   | -restore_snapshot "0" | restore snapshot 0 and exit. The range of snapshot id is [0-9a-z], as well as "~" or "`", the last two special ids represent the last auto restore. Note the window z-order can not be fully retored using this method, due to the lack of capability to do multi-pass restore.
   | -capture_snapshot "0" | capture snapshot 0 and exit

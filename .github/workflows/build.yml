@@ -15,14 +15,14 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, X64, bazter-windows-ci]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Test the restart logic
         shell: pwsh
         run: ./tests/Test-Relaunch.ps1
 
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
       - name: Restore
         run: >
@@ -48,7 +48,7 @@ jobs:
           Copy-Item "Ninjacrab.PersistentWindows.Solution/SystrayShell/bin/Release/*" $out -Force
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: PersistentWindows-AnyCPU
           path: PersistentWindows-AnyCPU.zip
@@ -58,10 +58,10 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, ARM64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup MSBuild (ARM64)
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
           msbuild-architecture: arm64
 
@@ -94,7 +94,7 @@ jobs:
           Copy-Item "Ninjacrab.PersistentWindows.Solution/SystrayShell/bin/Release/*" $out -Force
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: PersistentWindows-ARM64
           path: PersistentWindows-ARM64.zip
@@ -114,11 +114,11 @@ jobs:
     env:
       PACKAGE_ARCHITECTURE: ${{ matrix.architecture }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
           msbuild-architecture: ${{ matrix.architecture }}
 
@@ -134,7 +134,7 @@ jobs:
         shell: powershell
         run: .\store\Test-Msix.ps1 -PackagePath $env:TEST_MSIX
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: DualMonitorLayouts-MSIX-${{ matrix.architecture }}-test
           path: |
@@ -147,7 +147,7 @@ jobs:
         shell: pwsh
         run: git archive --format=zip --prefix=DualMonitorLayouts/ --output=bin/Store/DualMonitorLayouts-source.zip HEAD
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: matrix.architecture == 'x64'
         with:
           name: DualMonitorLayouts-source

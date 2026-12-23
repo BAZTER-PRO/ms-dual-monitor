@@ -14,8 +14,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, X64, bazter-windows-ci]
     steps:
-      - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
       - name: Build application
         shell: pwsh
         run: msbuild Ninjacrab.PersistentWindows.Solution/Ninjacrab.PersistentWindows.Solution.sln /m /restore /p:Configuration=Release /v:minimal
@@ -41,7 +41,7 @@ jobs:
           if ($uninstall.ExitCode -ne 0) { Get-Content $uninstallLog -Tail 80; throw "MSI uninstall failed: $($uninstall.ExitCode)" }
           if (Test-Path $shortcut) { throw "Autostart shortcut remains after uninstall" }
       - name: Upload MSI
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: PersistentWindows-5.78.2-msi
           path: installer/bin/Release/PersistentWindows-5.78.2.msi

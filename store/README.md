@@ -30,3 +30,15 @@ Pass `-Architecture arm64` for a native Windows 11 22H2+ package. Use the same v
 Use [Listing.md](Listing.md) for the English listing and certification notes, [StoreIcon.png](StoreIcon.png) for the 300 × 300 tile, [Tray-and-layout-rules.png](Tray-and-layout-rules.png) for the desktop screenshot, and the published [privacy policy](Privacy.md) for its public URL. Select the price and markets in Partner Center and validate the upload package. Link the exact corresponding source prominently from the Store listing and set **Additional license terms** to GNU GPL v3.
 
 The MSIX includes the repository's GPL v3 text and the MIT notice from LiteDB 5.0.17. Microsoft signs the package for Store distribution.
+
+## Microsoft Store listing art
+
+`store/art` holds the Store logos (71, 150, 300 px), box art and poster art for Partner Center. They are generated from `store/StoreIcon.png`:
+
+```powershell
+python -m pip install pillow
+python tools/store_art/build.py
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+Title, tagline and colours live in `tools/store_art/config.json`.

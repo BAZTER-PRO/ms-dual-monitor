@@ -1,0 +1,11 @@
+{
+  "source": "store/StoreIcon.png",
+  "output": "store/art",
+  "title": "Dual Monitor Layouts",
+  "tagline": "Window positions restored after display changes",
+  "background_top": [8, 20, 48],
+  "background_bottom": [16, 44, 96],
+  "title_colour": [255, 255, 255, 255],
+  "tagline_colour": [150, 235, 225, 255],
+  "tile_logo_scale": 0.86
+}
